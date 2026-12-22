@@ -43,7 +43,9 @@ button { background: none; border: 0; padding: 0; cursor: pointer; text-align: i
 }
 
 /* header */
-.head { height: 92px; border-bottom: 1px solid rgb(255 255 255 / .12); position: relative; z-index: 30 }
+.head { height: 92px; border-bottom: 1px solid rgb(255 255 255 / .12); position: sticky; top: 0; z-index: 30; transition: transform .32s cubic-bezier(.3, .8, .3, 1), background-color .2s }
+/* js/ui.js: .away while scrolling down, .stuck once the page has moved */
+.head.stuck { background: var(--ink) } .head.away { transform: translateY(calc(-100% - 40px)) }
 .head-in { height: 91px; padding: 0 var(--side); display: flex; justify-content: space-between; align-items: center }
 .head nav { display: flex; align-items: center; gap: 30.6px; font: 600 14px/20px var(--body) }
 .head nav a { transition: color .16s; padding: 12px 0; margin: -12px 0 }

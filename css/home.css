@@ -15,8 +15,9 @@ body.home { background: var(--navy) }
 .tag.light { background: #f5f7fb; color: var(--navy) }
 
 /* floating header */
-.head.float { position: absolute; top: 30px; left: 0; right: 0; height: 82px; border: 0; z-index: 30 }
-.float .head-in { width: min(1583px, 100% - 2 * (var(--g) - 1.5px)); height: 82px; margin: 0 auto; padding: 0 20px; border: 1px solid rgb(255 255 255 / .14); border-radius: 24px; background: rgb(255 255 255 / .03); backdrop-filter: blur(3.5px) }
+.head.float { position: fixed; top: 30px; left: 0; right: 0; height: 82px; border: 0; z-index: 30 }
+.float .head-in { width: min(1583px, 100% - 2 * (var(--g) - 1.5px)); height: 82px; margin: 0 auto; padding: 0 20px; border: 1px solid rgb(255 255 255 / .14); border-radius: 24px; background: rgb(255 255 255 / .03); backdrop-filter: blur(3.5px); transition: background-color .2s }
+.head.float.stuck { background: none; pointer-events: none } .float.stuck .head-in { background: rgb(6 12 26 / .88); backdrop-filter: blur(14px); pointer-events: auto }
 .float nav { font: 400 18px/27px var(--soft) } .float nav a:nth-child(4) { margin-left: 16px; margin-right: 16px }
 .float .tools { gap: 18px } .float .btn { padding: 10px 20px; font-family: var(--soft) }
 
@@ -158,7 +159,7 @@ input:checked + .card3 { border-color: var(--orange); border-width: 3px } input:
   .itin { padding: 16px } .signup { gap: 40px; padding: 48px } .faq > div { flex-basis: 300px }
 }
 @media (max-width: 1100px) {
-  .home { --g: 20px } .home .head.float { position: sticky; top: 0; height: 65px; background: var(--ink); backdrop-filter: none } .float .head-in { width: 100%; height: 65px; padding: 14px 20px; border: 0; border-radius: 0; background: none; backdrop-filter: none } .float nav { gap: 0; font: 600 18px/26px var(--body) } .home .float nav a:nth-child(4) { margin: 0 }
+  .home { --g: 20px } .home .head.float { position: sticky; top: 0; height: 65px; background: var(--ink); backdrop-filter: none; pointer-events: auto } .home .float .head-in { width: 100%; height: 65px; padding: 14px 20px; border: 0; border-radius: 0; background: none; backdrop-filter: none } .float nav { gap: 0; font: 600 18px/26px var(--body) } .home .float nav a:nth-child(4) { margin: 0 }
   .hero { padding: 0 0 20px; min-height: 0; display: flex; flex-direction: column } .hero-sky { height: 100%; background-position: 0 300px, 0 0, 50% 0; background-size: 100% 60%, 100% 100%, auto 900px } .hero-jet { display: none }
   .hero-text { order: 1 } .hero-cars { order: 2 } .switch { order: 3 } .bar { order: 4 } .hero-text { position: relative; inset: auto; padding: 56px 20px 0 } .hero-text h1 { font-size: clamp(38px, 7vw, 60px); line-height: 1.1; text-wrap: balance } .hero-text p { font-size: 18px; line-height: 26px; text-wrap: balance }
   .hero-cars { position: relative; left: 0; top: 0; margin: 8px auto 0; width: min(100%, 760px); height: auto; aspect-ratio: 16 / 9 }

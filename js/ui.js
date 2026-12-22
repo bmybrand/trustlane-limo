@@ -170,8 +170,26 @@
     return { btn, open };
   }
 
-  /* On small screens the menu is a sheet under the header */
   const head = document.querySelector('.head');
+  /* The header leaves on the way down and comes back on the way up */
+  if (head) {
+    const at = () => Math.min(Math.max(0, scrollY), document.documentElement.scrollHeight - innerHeight); // ignores the rubber band on phones
+    let last = at();
+    const set = (away) => head.classList.toggle('away', away && !head.classList.contains('open'));
+    const stuck = () => head.classList.toggle('stuck', at() > 8);
+    addEventListener('scroll', () => {
+      const y = at();
+      stuck();
+      if (y < 60) { set(false); last = y; return; }
+      if (Math.abs(y - last) < 6) return; // small jitters don't count
+      set(y > last);
+      last = y;
+    }, { passive: true });
+    head.addEventListener('focusin', () => set(false)); // reached with the Tab key
+    stuck(); set(last > 200);
+  }
+
+  /* On small screens the menu is a sheet under the header */
   if (head) {
     const btn = head.querySelector('.menu-btn');
     const sheet = (on) => { head.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); btn.setAttribute('aria-label', on ? 'Close menu' : 'Menu'); document.body.style.overflow = on ? 'hidden' : ''; };
