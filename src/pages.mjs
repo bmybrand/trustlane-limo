@@ -96,7 +96,7 @@ const contact = {
   title: T('Contact us'), desc: 'Call or WhatsApp 858-695-4229, text 346-495-0240 or email info@trustlanelimo.com about a ride, a quote or a booking.',
   body: `<div class="page">${top('Contact us', 'Questions about a ride, a quote or a booking you already made.')}
 <div class="contact">
-  <div>${contactRows()}<p>Pickup in less than ${R.cutoffHours} hours? Please call, so we can check vehicles for you right away.</p></div>
+  <div class="ways">${contactRows()}<p>${icon('clock-18')}<span>Pickup in less than ${R.cutoffHours} hours? Please call, so we can check vehicles for you right away.</span></p></div>
   <section class="last">${img('houston-skyline', 1024, 1280, '', 'fetchpriority="high"')}<h2>Last-Minute Bookings — Call Us for 25-Minute Vehicle Availability.</h2><p>${btn(TEL, 'Call ' + PHONE)}${btn(WA, 'Open WhatsApp', 'line')}</p></section>
 </div></div>`
 };

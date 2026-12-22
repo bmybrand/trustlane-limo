@@ -150,11 +150,15 @@ button { background: none; border: 0; padding: 0; cursor: pointer; text-align: i
 .grid { width: 100%; border-collapse: collapse; margin-top: 8px } .grid th, .grid td { padding: 11px 12px 11px 0; border-top: 1px solid rgb(255 255 255 / .12); text-align: left; font-weight: 400 } .grid tbody th { font-weight: 600 } .grid thead th { border: 0; font: 500 13px/18px var(--body); color: var(--muted) }
 
 /* contact */
-.contact { display: grid; grid-template-columns: minmax(0, 460fr) minmax(0, 772fr); gap: 64px; align-items: start } .contact > div p { margin-top: 28px; color: var(--muted) }
-.last { min-height: 480px; border-radius: 16px; overflow: hidden; position: relative; padding: 32px; display: flex; flex-direction: column; justify-content: flex-end; gap: 18px }
-.last > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
-.last::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgb(6 12 26 / 0) 35%, rgb(6 12 26 / .9)) }
-.last h2, .last p { position: relative; z-index: 2 } .last h2 { font: 600 28px/36px var(--title); letter-spacing: -.01em } .last p { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start }
+.contact { display: grid; grid-template-columns: minmax(0, 460fr) minmax(0, 772fr); gap: 20px }
+.ways { display: flex; flex-direction: column; gap: 12px } .ways .talk { flex: 1; min-height: 104px; margin: 0; padding: 20px 24px; gap: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); transition: background-color .16s, border-color .16s } .ways .talk > img { box-sizing: content-box; padding: 14px; border-radius: 12px; background: var(--navy) } .ways .talk small { font-size: 14px; line-height: 20px } .ways .talk b { display: block; margin-top: 2px; font: 600 22px/30px var(--title); letter-spacing: -.01em }
+@media (hover: hover) { .ways .talk:hover { background: var(--panel-on); border-color: var(--orange) } }
+.ways p { display: flex; gap: 12px; padding: 16px 24px 0; color: var(--muted) } .ways p img { margin-top: 3px }
+.last { min-height: 540px; border-radius: 16px; overflow: hidden; position: relative; padding: 32px; display: flex; flex-direction: column; justify-content: flex-end; gap: 18px }
+.last > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78% }
+.last::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgb(6 12 26 / 0) 30%, rgb(6 12 26 / .82) 66%, rgb(6 12 26 / .96)) }
+.last::after { content: ''; position: absolute; inset: 0; z-index: 1; border: 1px solid var(--line); border-radius: inherit; pointer-events: none }
+.last h2, .last p { position: relative; z-index: 2 } .last h2 { font: 600 28px/36px var(--title); letter-spacing: -.01em; text-wrap: balance } .last p { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start }
 
 /* tablets and phones: the header is the Figma phone header */
 @media (max-width: 1100px) {
@@ -167,7 +171,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; text-align: i
   .only-m { display: block } .head nav .btn { display: flex; margin-top: 24px; padding: 14px; border: 0; font-size: 16px }
   .foot-row { flex-wrap: wrap; gap: 32px 48px } .foot-brand { width: 100% }
   .svc { gap: 40px } .car { gap: 40px } .rows h2 { font-size: 36px; line-height: 44px }
-  .quote, .policy { flex-direction: column; gap: 48px } .contact { grid-template-columns: minmax(0, 1fr); gap: 48px } .quote > *, .policy > *, .quote .side, .need { width: 100%; flex: none }
+  .quote, .policy { flex-direction: column; gap: 48px } .contact { grid-template-columns: minmax(0, 1fr); gap: 32px } .quote > *, .policy > *, .quote .side, .need { width: 100%; flex: none }
 }
 @media (max-width: 767px) {
   .page { padding: 28px 20px 64px } .page > * + * { margin-top: 36px }
@@ -180,6 +184,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; text-align: i
   .card { padding: 20px; gap: 20px } .two { grid-template-columns: 1fr } .refunds { grid-template-columns: 1fr; gap: 12px } .refunds > div { padding: 24px }
   .foot-in { padding: 48px 20px 32px } .foot-row { display: grid; grid-template-columns: 1fr 1fr } .foot-brand { grid-column: 1 / -1 } .foot-row > div:last-child { grid-column: 1 / -1 }
   .foot-row > div:not(.foot-brand) a { padding: 6px 0; margin-bottom: 0 } .foot-legal { flex-direction: column; gap: 8px; margin-top: 32px }
-  .last { min-height: 420px; padding: 20px; width: 100% } .last h2 { font-size: 22px; line-height: 30px }
+  .ways .talk { min-height: 92px; padding: 16px; gap: 16px } .ways .talk b { font-size: 19px; line-height: 27px } .ways p { padding: 12px 16px 0 }
+  .last { min-height: 480px; padding: 20px; width: 100% } .last > img { height: 72%; object-position: 50% 62% } .last::before { background: linear-gradient(rgb(6 12 26 / 0) 25%, var(--ink) 72%) } .last h2 { font-size: 22px; line-height: 30px }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important } }

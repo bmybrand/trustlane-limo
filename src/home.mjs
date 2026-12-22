@@ -46,6 +46,9 @@ const hero = `
 const promise = `
 <section class="promise in"><h2>Complimentary Flight Monitoring —</h2><p>We monitor your flight and adjust your pickup time accordingly, at no additional charge.</p></section>`;
 
+const greet = `
+<section class="greet in">${img('airport-dusk', 1536, 1024)}<div><h2 class="h56">We meet you at baggage claim.</h2><p>You never wait for your ride. We wait for you.</p></div></section>`;
+
 const mini = (n) => `<span class="mini">${icon('mini-person-12')}${n}</span><span class="mini">${icon('mini-bag-12')}${n}</span>`;
 // the journey map sits in the page, not in an <img>, so its route can be drawn and driven
 const journey = readFileSync(new URL('../img/journey-map.svg', import.meta.url), 'utf8').trim()
@@ -135,5 +138,5 @@ export const home = {
   home: true, cls: 'home', css: ['home'], js: ['map', 'home'],
   title: 'Trustlane Limo | Private airport and city rides in Houston',
   desc: 'Private chauffeured rides to and from IAH and Hobby in a Suburban, Escalade or sedan, with your full fare shown before you pay.',
-  body: hero + promise + how + services + fleet + fares + signup + faq, footer, after: popup
+  body: hero + promise + greet + how + services + fleet + fares + signup + faq, footer, after: popup
 };

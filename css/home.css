@@ -64,10 +64,15 @@ input:checked + .card3 { border-color: var(--orange); border-width: 3px } input:
 .bar-extra { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px 24px; margin-top: 18px; padding-top: 18px; border-top: 1px solid rgb(255 255 255 / .16) } .bar-extra .row { display: flex; gap: 8px; align-items: end } .bar-extra .x { padding: 3px }
 
 /* flight promise */
-.promise { margin-left: calc(var(--g) + 7.03vw); margin-right: var(--g); padding: 120px 0 130px; color: #8b98ad; max-width: 1309px }
+.promise { margin-left: calc(var(--g) + 7.03vw); margin-right: var(--g); padding: 120px 0 88px; color: #8b98ad; max-width: 1309px }
 .promise h2 { padding-top: 5px; font: 400 48px/53px var(--brand); letter-spacing: -.03em } .promise p { margin-top: 14px; font: 400 62px/71.92px var(--brand); letter-spacing: -.034em }
 
 /* how it works */
+/* baggage claim message */
+.greet { position: relative; min-height: clamp(600px, 35vw, 660px); margin-bottom: 72px; padding: 64px; border-radius: 16px; overflow: hidden }
+.greet > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 32% }
+.greet::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgb(6 12 26 / .5), rgb(6 12 26 / 0) 60%) } .greet::after { content: ''; position: absolute; inset: 0; z-index: 1; border: 1px solid var(--line); border-radius: inherit; pointer-events: none }
+.greet > div { position: relative; z-index: 2 } .greet h2 { text-wrap: balance } .greet p { margin-top: 16px; font: 400 24px/34px var(--soft); color: var(--pale); text-wrap: balance }
 .how { padding: 56px 0 }
 .how > ol { display: flex; justify-content: space-between; gap: 26px; margin-top: 28px; min-height: 589px } .how > ol > li { flex: 513 1 0; min-width: 0 } .how > ol > li:nth-child(2) { flex-grow: 502 }
 .pane { position: relative; height: 482px; border: 1px solid var(--line); border-radius: 16px; background: var(--ink); overflow: hidden; padding: 0 28.44px }
@@ -165,6 +170,7 @@ input:checked + .card3 { border-color: var(--orange); border-width: 3px } input:
   .hero-cars { position: relative; left: 0; top: 0; margin: 8px auto 0; width: min(100%, 760px); height: auto; aspect-ratio: 16 / 9 }
   .switch, .switch.open { position: relative; inset: auto; width: auto; height: auto; margin: 0 20px 20px; padding: 10px; background: #f5f7fb; border-radius: 20px; animation: none } .switch-tab { display: none } .switch [role=radiogroup], .switch.open [role=radiogroup] { position: static; grid-template-columns: repeat(3, 1fr); gap: 8px } .switch .card3, .switch.open .card3 { width: 100%; height: 76px; padding: 0; justify-content: center } .switch .card3 img { width: 72px; height: 41px } .switch.open .card3-t { display: none }
   .promise { padding: 72px 0 24px } .promise h2 { font-size: 24px; line-height: 32px } .promise p { font-size: clamp(30px, 5vw, 44px); line-height: 1.2 }
+  .greet { min-height: 440px; margin-top: 40px; margin-bottom: 40px; padding: 40px } .greet > img { object-position: 50% 0 } .greet p { font-size: 20px; line-height: 30px }
   .how > ol { display: grid; grid-template-columns: 1fr; gap: 40px; min-height: 0 } .pane { max-width: 513px } .how > ol > li > p { max-width: 513px }
   .cards { grid-template-columns: 1fr; gap: 16px } .cards article { grid-column: auto !important; height: 400px } .buses { transform: none; left: 50%; top: 40px; margin-left: -221px }
   .serve { padding: 72px 0 } .detail { flex-direction: column-reverse; margin-top: 32px } .detail-t { max-width: none } .detail > img { position: static; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 0 auto; max-width: 680px } .detail-t { padding-top: 16px }
@@ -183,6 +189,7 @@ input:checked + .card3 { border-color: var(--orange); border-width: 3px } input:
   .cards article { height: 420px; padding: 20px; border-radius: 20px } .buses { transform: scale(.72); transform-origin: 50% 0 } .foot-r b { font-size: 18px } .foot-r small { font-size: 14px }
   .pick { padding: 40px 0 64px } .pick-head h2 { font-size: 36px; line-height: 42px; height: auto } .pick-head p { font-size: 16px; line-height: 24px } .tabs { margin-top: 28px; align-items: stretch } .tabs > [role=radiogroup] { flex-direction: column; flex: none } .tabs label { flex: none } .tabs .card3 { height: 92px } .fits { width: auto }
   .ftext h2, .faq h2 { font-size: 36px; line-height: 42px } .flead { font-size: 17px; line-height: 26px } #flist b { width: 84px } #flist small { font-size: 14px } #flist i { margin-right: 14px } .signup { padding: 28px 20px; border-radius: 24px; gap: 28px } .offer-t h2 { font-size: 36px; line-height: 42px } .signup form > div { flex-direction: column } .faq dl { grid-template-columns: 1fr; gap: 28px } .faq dl > div { min-height: 0 }
+  .greet { min-height: 420px; padding: 28px 24px } .greet > img { object-position: 38% 50% } .greet p { margin-top: 12px; font-size: 18px; line-height: 27px }
   .promise h2 { font-size: 22px; letter-spacing: -.035em } .home .btn.big { padding: 15px 20px; font-size: 17px } .hcols > div:not(.hc1) a { height: auto; padding: 7px 0 } .hcols { gap: 32px 20px; display: grid; grid-template-columns: 1fr 1fr } .hcols > div { width: auto } .hcols .hc1 { grid-column: 1 / -1 } .hlegal { height: auto; flex-direction: column; align-items: flex-start; gap: 4px; padding: 20px 0 }
   .popup { padding: 28px 20px } .popup > img { display: none } .popup h2 { font-size: 36px; line-height: 42px } .popup .btn { width: 100% }
 }
