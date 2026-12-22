@@ -1,77 +1,36 @@
-/* My account: log in, register, reset a password, see rides. Sample data only; nothing typed here is kept or sent. */
+/* My account. Sample rides plus any booked in this tab; there is no server behind it yet. */
 (function () {
-  const box = document.getElementById('account');
-  const $ = (s) => box.querySelector(s), $$ = (s) => [...box.querySelectorAll(s)];
-  const { money, fmtDate, fmtTime, fieldError, esc, store, CONTACT } = UI;
-  const okMail = (v) => /^\S+@\S+\.\S+$/.test(v);
-  const field = (id, label, type, auto, value = '', hint = '') => `<div class="field"><label for="${id}">${label}${hint ? `<small>${hint}</small>` : ''}</label><input id="${id}" type="${type}" autocomplete="${auto}" value="${value}"></div>`;
-
-  const VIEWS = {
-    login: () => `<div class="auth"><h2>Log in</h2><form class="form" novalidate>
-        ${field('a-email', 'Email', 'email', 'username', 'jordan@example.com')}${field('a-pass', 'Password', 'password', 'current-password', 'sample-password')}
-        <div><button class="btn btn-primary btn-wide" type="submit">Log in</button></div></form>
-        <p class="auth-links"><button class="text-btn" type="button" data-view="reset">Forgot your password?</button><button class="text-btn" type="button" data-view="register">Create an account</button></p>
-        <p class="small">This prototype opens a sample account. Please don't type a real password.</p></div>`,
-    register: () => `<div class="auth"><h2>Create an account</h2><form class="form" novalidate>
-        ${field('a-name', 'Full name', 'text', 'name')}${field('a-email', 'Email', 'email', 'email')}${field('a-phone', 'Mobile phone', 'tel', 'tel')}${field('a-pass', 'Password', 'password', 'new-password', '', 'At least 10 characters')}
-        <div><button class="btn btn-primary btn-wide" type="submit">Create account</button></div></form>
-        <p class="auth-links"><button class="text-btn" type="button" data-view="login">I already have an account</button></p></div>`,
-    reset: () => `<div class="auth"><h2>Reset your password</h2><p class="lead">We'll email you a link that works once and lasts 30 minutes.</p><form class="form" novalidate>
-        ${field('a-email', 'Email', 'email', 'email')}<div><button class="btn btn-primary btn-wide" type="submit">Email me the link</button></div></form>
-        <p class="auth-links"><button class="text-btn" type="button" data-view="login">Back to log in</button></p></div>`,
-    sent: () => `<div class="auth"><h2 tabindex="-1">Check your email</h2><p class="lead">If that address has an account, a reset link is on its way. It works once and lasts 30 minutes.</p><p class="auth-links"><button class="text-btn" type="button" data-view="login">Back to log in</button></p></div>`,
-    rides: ridesView
-  };
-
+  const box = document.getElementById('acc-view'), title = document.getElementById('acc-title'), { icon, money, fmtDate, fmtTime, esc, store, fieldError, CONTACT } = UI;
   const SAMPLE = [
-    { no: 'TL-270114-0038', date: '2027-01-14', time: '16:30', from: 'George Bush Intercontinental (IAH)', to: 'The Galleria', car: 'Chevrolet Suburban', fare: 14730, tip: 2210, card: '1111' },
-    { no: 'TL-261203-0021', date: '2026-12-03', time: '09:00', from: 'River Oaks District', to: 'Texas Medical Center', car: 'Sedan', fare: 8500, tip: 0, card: '1111' },
-    { no: 'TL-261112-0009', date: '2026-11-12', time: '18:15', from: 'Discovery Green', to: 'William P. Hobby (HOU)', car: 'Cadillac Escalade', fare: 10773, tip: 1616, card: '1111' }
+    { no: 'TL-270122-0057', date: '2027-01-22', time: '09:00', what: 'Downtown Houston to Hobby (HOU)', car: 'Chevrolet Suburban', status: 'Confirmed', paid: 9725, tip: 0 },
+    { no: 'TL-270117-0049', date: '2027-01-17', time: '13:00', what: 'Hourly, 3 hours', car: 'Executive Sedan', status: 'Cancelled', paid: 32400, tip: 0 },
+    { no: 'TL-270114-0042', date: '2027-01-14', time: '15:30', what: 'IAH to Downtown Houston', car: 'Cadillac Escalade', status: 'Completed', paid: 16906, tip: 2205 }
   ];
-  let tab = 'next';
-  function ridesView() {
-    const all = [...(store.get('tl-mine') || []), ...SAMPLE], today = UI.houstonNow().slice(0, 10);
-    const next = all.filter((r) => r.date >= today).sort((a, b) => a.date.localeCompare(b.date)), past = all.filter((r) => r.date < today).sort((a, b) => b.date.localeCompare(a.date));
-    const when = (r) => `<p class="when">${fmtDate(r.date, { month: 'short', day: 'numeric', year: 'numeric' })}<small>${fmtTime(r.time)}</small></p>`;
-    const ride = (r) => `<li>${when(r)}<p class="what">${esc(r.from)}${r.to ? ` to ${esc(r.to)}` : ''}<small>${esc(r.car)}, ${r.no}</small></p><p class="amt">${money(r.fare + r.tip)}</p></li>`;
-    const paid = (r) => `<li>${when(r)}<p class="what">Card ending ${r.card}<small>${r.no}</small></p><p class="amt">${money(r.fare + r.tip)}<small>${r.tip ? `includes ${money(r.tip)} tip` : 'no tip'}</small></p></li>`;
-    const list = { next: next.map(ride), past: past.map(ride), paid: all.map(paid) }[tab];
-    const tabs = [['next', 'Upcoming'], ['past', 'Past rides'], ['paid', 'Payments']];
-    return `<div class="form-page"><div class="main"><h2 tabindex="-1">Jordan's rides</h2>
-        <div class="tabs" role="tablist" aria-label="Rides and payments">${tabs.map(([id, l]) => `<button type="button" role="tab" id="tab-${id}" data-tab="${id}" aria-controls="tab-panel" aria-selected="${tab === id}" tabindex="${tab === id ? 0 : -1}">${l}</button>`).join('')}</div>
-        <div id="tab-panel" role="tabpanel" aria-labelledby="tab-${tab}"><ul class="rides">${list.join('') || '<li><p>No rides booked yet.</p></li>'}</ul></div>
-        <p class="btn-row"><a class="btn btn-primary" href="book.html">Book a ride</a><button class="btn btn-line" type="button" data-view="login">Log out</button></p></div>
-      <aside class="aside"><h3>Need to change a ride?</h3><ul class="rules">
-        <li><b>Change it</b><span><a href="${CONTACT.smsHref}">${CONTACT.sms}</a></span><p>Text us, or email <a href="mailto:${CONTACT.email}">${CONTACT.email}</a>.</p></li>
-        <li><b>Cancel it</b><span><a href="${CONTACT.tel}">${CONTACT.phone}</a></span><p>By phone. <a href="cancellation.html">See the refund rules</a>.</p></li></ul></aside></div>`;
-  }
-
-  let view = 'login';
-  function show(v, focus = true) {
-    view = v; box.innerHTML = VIEWS[v]();
-    if (focus) { const h = $('h2'); h.tabIndex = -1; h.focus(); }
-  }
-  box.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (b.dataset.view) show(b.dataset.view);
-    if (b.dataset.tab) { tab = b.dataset.tab; show('rides', false); $(`#tab-${tab}`).focus(); }
-  });
-  box.addEventListener('keydown', (e) => {
-    if (!e.target.matches('[role=tab]') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-    const t = $$('[role=tab]'), i = t.indexOf(e.target), n = t[(i + (e.key === 'ArrowRight' ? 1 : -1) + t.length) % t.length];
-    n.click();
-  });
+  const day = (r) => fmtDate(r.date, { weekday: 'short', month: 'short', day: 'numeric' });
+  const row = (r, main, sub, badge = '') => `<li class="ride"><p class="r-when"><b>${day(r)}</b>${fmtTime(r.time)}</p><p class="r-what"><b>${main}</b>${sub}</p>${badge}<p class="r-paid">${money(r.paid)}</p></li>`;
+  const ride = (r) => row(r, esc(r.what), `${r.no}, ${esc(r.car)}`, `<span class="status ${r.status.toLowerCase()}">${r.status}</span>`);
+  const pay = (r) => row(r, r.status === 'Cancelled' ? 'Paid, then cancelled' : 'Paid by card', `${r.no}, ${r.tip ? `includes ${money(r.tip)} tip` : 'no tip'}`);
+  const list = (rows) => `<ul class="rides">${rows.join('')}</ul>`;
+  const field = (id, label, ic, attrs) => `<div class="field"><label for="${id}">${label}</label><div class="box">${icon(ic + '-18')}<input id="${id}" ${attrs}></div></div>`;
+  const mine = () => [...(store.get('tl-mine') || []).map((r) => ({ ...r, status: 'Confirmed' })), ...SAMPLE];
+  const VIEWS = {
+    bookings: ['My bookings', () => `<section><h2>Upcoming</h2>${list(mine().filter((r) => r.status === 'Confirmed').map(ride))}<p class="hint">${icon('alert-18')}<span>To request a change, email <a href="mailto:${CONTACT.email}">${CONTACT.email}</a> or text <a href="${CONTACT.smsHref}">${CONTACT.sms}</a>.</span></p></section><section><h2>Past</h2>${list(mine().filter((r) => r.status !== 'Confirmed').map(ride))}</section>`],
+    payments: ['Payment history', () => `<section>${list(mine().map(pay))}</section>`],
+    profile: ['Profile', () => `<form class="card" novalidate><div class="two">${field('u-name', 'Full name', 'user', 'value="Daniel Reyes" autocomplete="name"')}${field('u-phone', 'Phone', 'phone', 'type="tel" value="713-555-0148" autocomplete="tel"')}</div>${field('u-email', 'Email', 'mail', 'type="email" value="daniel@example.com" autocomplete="email"')}<p><button class="btn orange" type="submit">Save changes</button></p><p role="status"></p></form>`],
+    password: ['Password', () => `<form class="card" novalidate>${field('u-old', 'Current password', 'lock', 'type="password" autocomplete="current-password"')}${field('u-new', 'New password, at least 10 characters', 'lock', 'type="password" autocomplete="new-password"')}<p><button class="btn orange" type="submit">Change password</button></p><p role="status"></p></form>`]
+  };
+  const tabs = [...document.querySelectorAll('.acc-menu button')];
+  const show = (v) => { title.textContent = VIEWS[v][0]; box.innerHTML = VIEWS[v][1](); tabs.forEach((t) => (t.dataset.view === v ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'))); };
+  tabs.forEach((t) => t.addEventListener('click', () => { history.replaceState(null, '', '#' + t.dataset.view); show(t.dataset.view); }));
   box.addEventListener('submit', (e) => {
     e.preventDefault();
-    const m = $('#a-email'), p = $('#a-pass');
-    if ($('#a-name')) fieldError($('#a-name'), $('#a-name').value.trim() ? '' : 'Enter your full name.');
-    fieldError(m, okMail(m.value) ? '' : 'Enter an email like name@example.com.');
-    if ($('#a-phone')) fieldError($('#a-phone'), $('#a-phone').value.replace(/\D/g, '').length >= 10 ? '' : 'Enter a phone number with area code.');
-    if (p) fieldError(p, !p.value ? 'Enter your password.' : view === 'register' && p.value.length < 10 ? 'Use at least 10 characters.' : '');
-    const bad = $('[aria-invalid=true]');
+    const f = (id) => box.querySelector(id), need = (id, test, msg) => { const x = f(id); if (x) fieldError(x, test(x.value) ? '' : msg); };
+    need('#u-name', (v) => v.trim(), 'Enter your full name.'); need('#u-phone', (v) => v.replace(/\D/g, '').length >= 10, 'Enter a phone number with area code.');
+    need('#u-email', (v) => /^\S+@\S+\.\S+$/.test(v), 'Enter an email like name@example.com.');
+    need('#u-old', (v) => v, 'Enter your current password.'); need('#u-new', (v) => v.length >= 10, 'Use at least 10 characters.');
+    const bad = box.querySelector('[aria-invalid=true]');
     if (bad) return bad.focus();
-    show(view === 'reset' ? 'sent' : 'rides');
+    box.querySelector('[role=status]').textContent = "This preview doesn't save changes. The live site will.";
   });
-  show('login', false);
+  show(VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'bookings');
 })();

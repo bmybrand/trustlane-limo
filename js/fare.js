@@ -16,23 +16,23 @@
         const rule = hourlyRule(date);
         const h = Math.max(hours || 0, rule.minHours);
         exact = rule.rate * h;
-        add('time', `${h} hours × $${rule.rate}`, cents(exact));
+        add('time', `${h} hours at $${rule.rate}`, cents(exact));
       } else {
         const r = R[service];
         exact = r.base + r.perMile * miles;
-        add('base', 'Base fare', cents(r.base));
-        add('miles', `${miles} miles × $${r.perMile.toFixed(2)}`, cents(exact) - cents(r.base));
+        add('base', service === 'airport' ? 'Airport base fare' : 'Base fare', cents(r.base));
+        add('miles', `${miles} miles at $${r.perMile.toFixed(2)}`, cents(exact) - cents(r.base));
       }
       const pct = R.vehicleAdjust[vehicle];
       let running = cents(exact);
       if (pct) {
         const adjusted = cents((exact * (100 + pct)) / 100);
-        add('vehicle', `${NAMES[vehicle]} ${pct > 0 ? '+' : '−'}${Math.abs(pct)}%`, adjusted - running);
+        add('vehicle', `${NAMES[vehicle]}, ${pct > 0 ? '+' : '−'}${Math.abs(pct)}%`, adjusted - running);
         running = adjusted;
       }
       const min = service === 'hourly' ? 0 : cents(R[service].minimum || 0);
-      if (running < min) add('minimum', `Minimum fare $${min / 100}`, min - running);
-      if (stopMiles > 0) add('stops', `Extra stops: ${stopMiles} miles × $${R.stopPerMile}`, cents(stopMiles * R.stopPerMile));
+      if (running < min) add('minimum', `Minimum fare, $${min / 100}`, min - running);
+      if (stopMiles > 0) add('stops', `Stops, ${stopMiles} miles at $${R.stopPerMile}`, cents(stopMiles * R.stopPerMile));
       return lines;
     }
 
@@ -43,13 +43,13 @@
         vehicles.forEach((v, n) =>
           rideLines(service, v, ride).forEach((l) => lines.push({ ...l, leg, vehicle: v, vehicleNo: n }))));
       const n = Math.min(Math.max(seats, 0), R.childSeat.max);
-      if (n) lines.push({ key: 'seats', label: `${n} child seat${n > 1 ? 's' : ''} × $${R.childSeat.price}`, cents: n * cents(R.childSeat.price) });
+      if (n) lines.push({ key: 'seats', label: `Child seat${n > 1 ? 's' : ''}, ${n}`, cents: n * cents(R.childSeat.price) });
       const fare = lines.reduce((s, l) => s + l.cents, 0);
       const discount = promo ? Math.round((fare * R.promo.percent) / 100) : 0;
-      if (discount) lines.push({ key: 'promo', label: `First ride −${R.promo.percent}%`, cents: -discount });
+      if (discount) lines.push({ key: 'promo', label: `First ride, ${R.promo.percent}% off`, cents: -discount });
       const due = fare - discount;
       const tipCents = tip === 'custom' ? Math.max(0, cents(Number(tipCustom) || 0)) : Math.round((due * (tip || 0)) / 100);
-      if (tipCents) lines.push({ key: 'tip', label: tip === 'custom' ? 'Tip' : `Tip ${tip}%`, cents: tipCents });
+      if (tipCents) lines.push({ key: 'tip', label: tip === 'custom' ? 'Tip' : `Tip, ${tip}%`, cents: tipCents });
       return { lines, fare, discount, due, tip: tipCents, total: due + tipCents };
     }
 
