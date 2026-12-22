@@ -130,6 +130,74 @@
     paint(); wake();
   }
 
+  /* ---- how it works: choose a vehicle in the first card; each card plays when it comes into view ---- */
+  const how = document.querySelector('.how'), panes = $$('.pane', how), moving = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let chosen = '';
+  $$('input[name=how-car]', how).forEach((r) => r.addEventListener('change', () => {
+    chosen = r.value;
+    if (moving) r.parentElement.querySelector('img').animate([{ transform: 'translateX(-16px)', opacity: 0.3 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+  }));
+  how.querySelector('.how-act .btn').addEventListener('click', () => { if (chosen) store.set('tl-booking', { ...s, vehicles: [{ ...v, type: chosen }], step: 0 }); });
+
+  if (moving && 'IntersectionObserver' in window) {
+    const OUT = 'cubic-bezier(.2, .7, .2, 1)', [itin, meet, trip] = panes, seen = new Set();
+    const rise = (el, delay, from = 'translateY(14px)') => el.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }], { duration: 480, delay, easing: OUT, fill: 'backwards' });
+
+    const playItin = () => {
+      $$('.stop, .ex', itin).forEach((el, i) => rise(el, i * 130, 'translateX(-14px)'));
+      $$('li', itin).forEach((el, i) => rise(el, 420 + i * 130));
+      itin.querySelector('ul').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 960, easing: 'ease-out', fill: 'backwards', pseudoElement: '::before' });
+      rise(itin.querySelector('.rev'), 900, 'none');
+    };
+
+    // the arrivals board turns over letter by letter, then the name sign is held up
+    $$('.board li span', meet).forEach((el) => {
+      const text = el.textContent;
+      el.innerHTML = `<span aria-hidden="true">${[...text].map((c) => (c === ' ' ? ' ' : `<span class="flap">${c}</span>`)).join('')}</span><span class="sr">${text}</span>`;
+    });
+    let meeting = false;
+    const playMeet = () => {
+      if (meeting) return;
+      meeting = true;
+      $$('.board li', meet).forEach((row, r) => $$('.flap', row).forEach((f, i) => f.animate([{ transform: 'rotateX(-90deg)', opacity: 0 }, { transform: 'rotateX(25deg)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], { duration: 340, delay: r * 260 + i * 38, easing: 'ease-out', fill: 'backwards' })));
+      meet.querySelector('.sign').animate([{ opacity: 0, transform: 'translateY(90px) rotate(-7deg)' }, { opacity: 1, transform: 'translateY(-6px) rotate(5deg)', offset: 0.65 }, { opacity: 1, transform: 'rotate(3deg)' }], { duration: 780, delay: 950, easing: OUT, fill: 'backwards' }).onfinish = () => { meeting = false; };
+    };
+    meet.addEventListener('pointerenter', () => { if (!meet.classList.contains('wait')) playMeet(); });
+
+    // the car drives the route while the line follows it; repeats only while the card is on screen
+    const way = trip.querySelector('.j-way'), car = trip.querySelector('.j-car'), halo = trip.querySelector('.j-halo');
+    const stops = [[134.848, 330.667], [134.848, 256], [298.084, 256], [298.084, 128], [425.834, 128], [425.834, 81.0667]];
+    const far = stops.map((p, i) => (i ? Math.hypot(p[0] - stops[i - 1][0], p[1] - stops[i - 1][1]) : 0)).reduce((a, d) => [...a, (a[a.length - 1] || 0) + d], []);
+    const path = stops.map(([x, y], i) => ({ transform: `translate(${x - 352.5}px, ${y - 128}px)`, offset: far[i] / far[far.length - 1] })); // 352.5, 128 is where the design leaves the car
+    let driving = false;
+    const drive = async () => {
+      if (driving) return;
+      driving = true;
+      way.setAttribute('stroke-dasharray', '1 1');
+      while (seen.has(trip)) {
+        const time = { duration: 3400, easing: 'cubic-bezier(.45, .05, .35, 1)', fill: 'forwards' };
+        const line = way.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], time), ride = car.animate(path, time);
+        await ride.finished;
+        await halo.animate([{ transform: 'scale(1)', opacity: 0.13 }, { transform: 'scale(1.7)', opacity: 0.3, offset: 0.4 }, { transform: 'scale(1)', opacity: 0.13 }], { duration: 900, iterations: 2, easing: 'ease-in-out' }).finished;
+        await Promise.all([way, car].map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, delay: 900, easing: 'ease-in' }).finished));
+        line.cancel(); ride.cancel();
+      }
+      way.removeAttribute('stroke-dasharray');
+      driving = false;
+    };
+
+    const play = new Map([[itin, playItin], [meet, playMeet], [trip, drive]]);
+    panes.forEach((p) => p.classList.add('wait'));
+    const io = new IntersectionObserver((list) => list.forEach((e) => {
+      if (!e.isIntersecting) { seen.delete(e.target); return; }
+      seen.add(e.target);
+      const first = e.target.classList.contains('wait');
+      e.target.classList.remove('wait');
+      if (first || e.target === trip) play.get(e.target)();
+    }), { threshold: 0.35 });
+    panes.forEach((p) => io.observe(p));
+  }
+
   /* ---- fleet picker ---- */
   const FLEET = {
     suburban: ['Executive SUV', 'Travel in comfort and style with the Chevrolet Suburban. Enjoy a spacious interior, generous luggage capacity, and a comfortable ride for airport transfers, business travel, and special occasions.', ['Spacious Interior', 'Premium Comfort', 'Airport Transfers', 'Professional Chauffeur Service'], '~18.9 ft'],

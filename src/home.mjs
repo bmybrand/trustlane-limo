@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 /* Home page, from the 1920px "Home" frame. */
 import { R, icon, img, btn, brand, TEL, PHONE, SMS, SMSH, MAIL } from './kit.mjs';
 const { airport, p2p, hourly } = R;
@@ -46,18 +47,24 @@ const promise = `
 <section class="promise in"><h2>Complimentary Flight Monitoring —</h2><p>We monitor your flight and adjust your pickup time accordingly, at no additional charge.</p></section>`;
 
 const mini = (n) => `<span class="mini">${icon('mini-person-12')}${n}</span><span class="mini">${icon('mini-bag-12')}${n}</span>`;
+// the journey map sits in the page, not in an <img>, so its route can be drawn and driven
+const journey = readFileSync(new URL('../img/journey-map.svg', import.meta.url), 'utf8').trim()
+  .replace('<svg ', '<svg aria-hidden="true" preserveAspectRatio="xMinYMid slice" ')
+  .replace('stroke-width="4" stroke-linecap="round"', 'class="j-way" pathLength="1" $&')
+  .replace('<path opacity="0.13"', '<path class="j-halo" opacity="0.13"')
+  .replace('<path d="M352.5 134', '<path class="j-car" d="M352.5 134');
 const how = `
 <section class="how in"><div class="split"><h2 class="h56">How it works</h2><p>A few simple steps. A smoother journey.</p></div>
 <ol>
   <li><div class="pane pane-1"><div class="itin">
       <p class="stop a">Washington Dulles Airport</p><p class="stop b">Downtown Washington, DC</p><p class="ex">Example itinerary · 2 guests</p>
-      <ul>${[['sedan', 'Executive Sedan', 3], ['suburban', 'Chevrolet Suburban', 6], ['escalade', 'Cadillac Escalade', 6]].map(([c, n, k], i) => `<li${i ? '' : ' class="on"'}>${thumb(c, 70, 40)}<div><b>${n}</b><p>${mini(k)}</p></div></li>`).join('')}</ul>
+      <ul>${[['sedan', 'Executive Sedan', 3], ['suburban', 'Chevrolet Suburban', 6], ['escalade', 'Cadillac Escalade', 6]].map(([c, n, k], i) => `<li><label><input type="radio" name="how-car" value="${c}"${i ? '' : ' checked'}>${thumb(c, 70, 40)}<span><b>${n}</b><span class="minis">${mini(k)}</span></span></label></li>`).join('')}</ul>
       <p class="rev">Review your quote before booking</p></div></div>
     <h3>1.Book your ride</h3><p>Choose your pickup, destination, travel time and preferred vehicle. Review your quote and confirm your reservation.</p></li>
   <li><div class="pane pane-2"><div class="board"><p><span>Arrivals</span><span>Example</span></p><ul><li class="now"><span>NEW YORK</span><span>LANDED</span></li><li><span>CHICAGO</span><span>13:50</span></li><li><span>MIAMI</span><span>14:05</span></li></ul></div>
       <div class="sign"><small>Trustlane Limo</small><b>M. Johnson</b><small>Meet &amp; greet · example</small></div></div>
     <h3>2.Meet your chauffeur</h3><p>Follow the confirmed pickup instructions and meet your professional chauffeur at the agreed location.</p></li>
-  <li><div class="pane pane-3"><img src="img/journey-map.svg" width="511" height="480" alt=""><div><b>Washington, DC</b><small>Illustrative route · Private transfer</small></div></div>
+  <li><div class="pane pane-3">${journey}<div><b>Washington, DC</b><small>Illustrative route · Private transfer</small></div></div>
     <h3>3.Enjoy your journey</h3><p>Relax in your private vehicle while your chauffeur takes you to your destination.</p></li>
 </ol>
 <p class="how-act">${btn('book.html', 'BOOK YOUR RIDE')}<a href="contact.html">Contact reservations</a></p></section>`;
